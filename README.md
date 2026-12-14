@@ -25,7 +25,7 @@ It aims to improve environmental awareness by combining air-quality information,
 
 Supports environmental awareness and the exploration of urban air-quality challenges, contributing to SDG Target 11.6.
 
-## 🚀Future Scope
+## Future Scope
 - Machine learning-based pollution prediction
 - IoT-based real-time air-quality monitoring
 - Automated environmental alerts
