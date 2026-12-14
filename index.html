@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EcoTrix | Environmental Intelligence</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>🌿 EcoTrix</h1>
+            <p>Environmental Intelligence Platform</p>
+        </div>
+        <button type="button" id="headerLoginButton" class="header-login-button">Login / Dashboard</button>
+    </header>
+
+    <section id="authView" class="auth-view">
+        <div class="auth-card">
+            <p class="eyebrow">CONTRACTOR WORKSPACE</p>
+            <h2>Manage projects with environmental context</h2>
+            <p class="auth-intro">Register or sign in to manage your construction projects and environmental activity records.</p>
+            <div class="demo-notice" role="note">
+                <strong>College-project demo authentication</strong>
+                <span>This frontend does not verify passwords or provide production authentication. Do not enter a real password. Your profile, projects and records are saved only in this browser.</span>
+            </div>
+            <div class="auth-tabs" role="tablist" aria-label="Account options">
+                <button type="button" class="auth-tab active" data-auth-tab="login">Login</button>
+                <button type="button" class="auth-tab" data-auth-tab="register">Register</button>
+            </div>
+            <form id="loginForm" class="auth-form">
+                <label for="loginEmail">Email address</label>
+                <input id="loginEmail" type="email" autocomplete="email" required>
+                <label for="loginPassword">Demo password</label>
+                <input id="loginPassword" type="password" autocomplete="current-password" minlength="8" required>
+                <button type="submit" class="primary-button">Login to dashboard</button>
+                <p class="form-message" id="loginMessage" aria-live="polite"></p>
+            </form>
+            <form id="registerForm" class="auth-form" hidden>
+                <label for="contractorName">Contractor / company name</label>
+                <input id="contractorName" name="name" autocomplete="organization" required maxlength="120">
+                <label for="contractorEmail">Email address</label>
+                <input id="contractorEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+                <label for="contractorPhone">Phone number</label>
+                <input id="contractorPhone" name="phone" type="tel" autocomplete="tel" required minlength="7" maxlength="20">
+                <label for="contractorAddress">Company address</label>
+                <textarea id="contractorAddress" name="address" autocomplete="street-address" rows="2" required maxlength="300"></textarea>
+                <label for="contractorPassword">Demo password (8+ characters)</label>
+                <input id="contractorPassword" name="password" type="password" autocomplete="new-password" minlength="8" required>
+                <button type="submit" class="primary-button">Create demo account</button>
+                <p class="form-message" id="registerMessage" aria-live="polite"></p>
+            </form>
+            <button type="button" id="continueWithoutLogin" class="secondary-button auth-public-button">Continue to map without login</button>
+        </div>
+    </section>
+
+    <div id="contractorApp" class="contractor-app" hidden>
+        <aside class="sidebar">
+            <div class="sidebar-brand"><span>🌿</span><strong>Contractor<br>Workspace</strong></div>
+            <nav aria-label="Contractor dashboard">
+                <button type="button" class="nav-link active" data-view="overview"><span>▦</span>Overview</button>
+                <button type="button" class="nav-link" data-view="projects"><span>⌂</span>My Projects</button>
+                <button type="button" class="nav-link" data-view="monitoring"><span>◉</span>Environmental Monitoring</button>
+                <button type="button" class="nav-link" data-view="records"><span>▤</span>Activity Records</button>
+                <button type="button" class="nav-link" data-view="alerts"><span>♧</span>Alerts</button>
+                <button type="button" class="nav-link" data-view="profile"><span>○</span>Profile</button>
+            </nav>
+            <button type="button" id="logoutButton" class="nav-link logout-link"><span>↪</span>Logout</button>
+            <p class="sidebar-note">Demo workspace<br>Browser storage only</p>
+        </aside>
+
+        <main class="contractor-content">
+            <div class="workspace-topbar">
+                <div><span class="eyebrow">ECOTRIX CONTRACTOR</span><h1 id="workspaceHeading">Overview</h1></div>
+                <div class="topbar-profile"><span class="profile-avatar" id="profileAvatar">C</span><span id="topbarName">Contractor</span></div>
+            </div>
+
+            <section id="view-overview" class="workspace-view">
+                <div class="welcome-panel">
+                    <div><p class="eyebrow">PROJECT SNAPSHOT</p><h2>Environmental oversight, at a glance.</h2><p>Track registered work, review available regional readings and keep a record of on-site actions.</p></div>
+                    <button type="button" class="primary-button" data-view="projects">＋ Add a project</button>
+                </div>
+                <div class="summary-grid">
+                    <article class="summary-card"><span class="summary-icon green">⌂</span><p>Total projects</p><strong id="totalProjects">0</strong><small>Registered in this browser</small></article>
+                    <article class="summary-card"><span class="summary-icon blue">◷</span><p>Currently active</p><strong id="activeProjects">0</strong><small>Based on project dates</small></article>
+                    <article class="summary-card"><span class="summary-icon amber">△</span><p>Need attention</p><strong id="attentionProjects">0</strong><small>From available monitored data</small></article>
+                    <article class="summary-card"><span class="summary-icon red">♧</span><p>Environmental alerts</p><strong id="alertCount">0</strong><small>Observed indicators only</small></article>
+                </div>
+                <div class="content-panel">
+                    <div class="panel-heading"><div><h2>Recent projects</h2><p>Your registered construction projects</p></div><button type="button" class="text-button" data-view="projects">View all projects →</button></div>
+                    <div id="overviewProjects" class="project-list-empty">No projects yet. Add a project to get started.</div>
+                </div>
+                <div class="content-panel recommendation-panel">
+                    <div class="panel-heading"><div><h2>Practical site recommendations</h2><p>General good practices—not a site-specific diagnosis</p></div></div>
+                    <ul class="recommendation-list">
+                        <li><span>01</span>Use water spraying to suppress dust when appropriate.</li>
+                        <li><span>02</span>Cover construction materials and manage transport and storage to limit dust.</li>
+                        <li><span>03</span>Maintain construction equipment and dispose of waste properly.</li>
+                        <li><span>04</span>When available regional air-quality indicators are elevated, consider avoiding unnecessary dust-generating activities.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section id="view-projects" class="workspace-view" hidden>
+                <div class="content-panel">
+                    <div class="panel-heading"><div><h2 id="projectFormHeading">Add a construction project</h2><p>Project location can be entered or selected using the EcoTrix map.</p></div></div>
+                    <form id="projectForm" class="data-form">
+                        <input id="projectId" type="hidden">
+                        <label for="projectName">Project name</label><input id="projectName" required maxlength="120">
+                        <label for="projectLocation">Location</label><div class="location-field"><input id="projectLocation" required maxlength="200" placeholder="Area, city, state"><button type="button" id="pickProjectLocation" class="secondary-button">Choose on map</button></div>
+                        <input id="projectLatitude" type="hidden"><input id="projectLongitude" type="hidden">
+                        <label for="projectType">Project type</label><select id="projectType" required><option value="">Select type</option><option>Residential</option><option>Commercial</option><option>Industrial</option><option>Road / transport</option><option>Infrastructure</option><option>Other</option></select>
+                        <label for="projectStartDate">Start date</label><input id="projectStartDate" type="date" required>
+                        <label for="projectEndDate">Expected completion date</label><input id="projectEndDate" type="date" required>
+                        <div class="form-actions"><button type="submit" class="primary-button" id="saveProjectButton">Save project</button><button type="button" id="cancelProjectEdit" class="secondary-button" hidden>Cancel edit</button></div>
+                        <p id="projectFormMessage" class="form-message" aria-live="polite"></p>
+                    </form>
+                </div>
+                <div class="content-panel">
+                    <div class="panel-heading"><div><h2>My projects</h2><p>Manage project details and request environmental monitoring.</p></div></div>
+                    <div class="table-wrap"><table class="data-table"><thead><tr><th>Project</th><th>Location</th><th>Type</th><th>Schedule</th><th>Risk</th><th>Actions</th></tr></thead><tbody id="projectsTableBody"></tbody></table></div>
+                    <p id="projectsEmpty" class="empty-state">No projects registered yet.</p>
+                </div>
+            </section>
+
+            <section id="view-monitoring" class="workspace-view" hidden>
+                <div class="content-panel monitoring-explainer"><p><strong>Regional indicators only.</strong> Nearby station measurements and model estimates are not direct construction-site measurements and cannot establish that a site caused observed pollution. Values are never filled in when data is unavailable.</p></div>
+                <div class="content-panel">
+                    <div class="panel-heading"><div><h2>Environmental monitoring</h2><p>Request available data for one of your projects. No background or fabricated alerts.</p></div><select id="monitorProjectSelect" aria-label="Select project to monitor"><option value="">Select a project</option></select></div>
+                    <div id="monitoringResult" class="monitoring-result"><p>Select a project and choose <strong>Check available data</strong>.</p></div>
+                    <button type="button" id="checkMonitoringButton" class="primary-button">Check available data</button>
+                    <button type="button" id="openMapDashboard" class="secondary-button">Open EcoTrix map &amp; pollution dashboard</button>
+                    <p id="monitoringMessage" class="form-message" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <section id="view-records" class="workspace-view" hidden>
+                <div class="content-panel">
+                    <div class="panel-heading"><div><h2>Record an environmental activity</h2><p>Log dust suppression, water spraying, waste management, maintenance or corrective actions.</p></div></div>
+                    <form id="activityForm" class="data-form">
+                        <label for="activityProject">Related project</label><select id="activityProject" required><option value="">Select a project</option></select>
+                        <label for="activityType">Activity type</label><select id="activityType" required><option value="">Select activity</option><option>Dust suppression</option><option>Water spraying</option><option>Waste management</option><option>Equipment maintenance</option><option>Corrective action</option></select>
+                        <label for="activityDate">Date</label><input id="activityDate" type="date" required>
+                        <label for="activityDescription">Activity description</label><textarea id="activityDescription" rows="3" required maxlength="1000"></textarea>
+                        <label for="activityStatus">Status</label><select id="activityStatus" required><option>Completed</option><option>In progress</option><option>Needs attention</option></select>
+                        <button type="submit" class="primary-button">Save activity record</button><p id="activityFormMessage" class="form-message" aria-live="polite"></p>
+                    </form>
+                </div>
+                <div class="content-panel">
+                    <div class="panel-heading"><div><h2>Activity history</h2><p>Records saved in this browser.</p></div></div>
+                    <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Project</th><th>Activity</th><th>Description</th><th>Status</th><th></th></tr></thead><tbody id="activitiesTableBody"></tbody></table></div>
+                    <p id="activitiesEmpty" class="empty-state">No activity records yet.</p>
+                </div>
+            </section>
+
+            <section id="view-alerts" class="workspace-view" hidden>
+                <div class="content-panel monitoring-explainer"><p>Alerts appear only after you check a project and available data indicates an elevated regional pollution indicator. These are not real-time alarms or claims about a construction site's impact.</p></div>
+                <div class="content-panel"><div class="panel-heading"><div><h2>Environmental alerts</h2><p id="alertsUpdated">No monitored alerts available.</p></div></div><div id="alertsList" class="alerts-list"></div></div>
+            </section>
+
+            <section id="view-profile" class="workspace-view" hidden>
+                <div class="content-panel"><div class="panel-heading"><div><h2>Contractor profile</h2><p>Demo profile stored in this browser only.</p></div></div><div id="profileDetails" class="profile-details"></div></div>
+            </section>
+        </main>
+    </div>
+
+    <main id="environmentalView" hidden>
+        <div class="environment-return"><button type="button" class="secondary-button" id="returnToContractor">Login / Dashboard</button></div>
+        <section class="dashboard">
+
+            <h2>Explore Environmental Conditions</h2>
+
+            <p>Select an Indian city to explore its geographical location.</p>
+
+            <div class="controls">
+                <select id="citySelect">
+                    <option value="">Select a city</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Bengaluru">Bengaluru</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Kolkata">Kolkata</option>
+                </select>
+
+                
+
+                <button onclick="showCity()">
+                    Explore Location
+                </button>
+            </div>
+
+            
+
+<div class="location-search">
+    <input
+        type="text"
+        id="placeSearch"
+        placeholder="Search area e.g. Vishrantwadi, Pune"
+    />
+
+    <button onclick="searchPlace()">
+        Search Location
+    </button>
+</div>
+
+<p id="searchStatus"></p>
+ <div id="map"></div>
+ <div class="hotspot-summary">
+    <h2>Potential Pollution Hotspot Summary</h2>
+
+    <div class="hotspot-stats">
+        <div class="hotspot-card">
+            <h3 id="lowerRiskCount">0</h3>
+            <p>Lower Concern</p>
+        </div>
+
+        <div class="hotspot-card">
+            <h3 id="moderateRiskCount">0</h3>
+            <p>Moderate Concern</p>
+        </div>
+
+        <div class="hotspot-card">
+            <h3 id="higherRiskCount">0</h3>
+            <p>Higher Concern</p>
+        </div>
+
+        <div class="hotspot-card">
+            <h3 id="insufficientDataCount">0</h3>
+            <p>Insufficient Data</p>
+        </div>
+    </div>
+</div>
+
+<section id="airQualityPanel" class="air-quality-panel">
+    <h2>Air Quality Information</h2>
+    <p id="aqiLocation">Select a location to view air quality.</p>
+    <p id="aqiStatus">Waiting for location...</p>
+    <p id="stationStatus">Monitoring stations not loaded yet.</p>
+
+    <div class="pollution-grid">
+       <div class="pollution-card">
+    <h3>US AQI</h3>
+    <p id="aqiValue">--</p>
+    <p id="aqiCategory">Waiting for data...</p>
+</div>
+
+        <div class="pollution-card">
+            <h3>PM2.5</h3>
+            <p id="pm25Value">--</p>
+            <small>µg/m³</small>
+        </div>
+
+        <div class="pollution-card">
+            <h3>PM10</h3>
+            <p id="pm10Value">--</p>
+            <small>µg/m³</small>
+        </div>
+
+        <div class="pollution-card">
+            <h3>NO₂</h3>
+            <p id="no2Value">--</p>
+            <small>µg/m³</small>
+        </div>
+
+        <div class="pollution-card">
+            <h3>Ozone</h3>
+            <p id="ozoneValue">--</p>
+            <small>µg/m³</small>
+        </div>
+    </div>
+     <div class="chart-container">
+    <h3>Pollutant Comparison</h3>
+    <p>Compare pollutant concentrations at the selected location.</p>
+    <canvas id="pollutionChart"></canvas>
+</div>
+    <p class="data-note">
+        Source: Open-Meteo Air Quality API.
+        Model-based estimates, not local sensor readings.
+    </p>
+</section>
+
+            <div class="location-info">
+                <h3>Selected Location</h3>
+                <p id="locationName">No location selected</p>
+                <p id="coordinates">
+                    Click anywhere on the map to select a location.
+                </p>
+            </div>
+            <div class="risk-panel">
+    <h2>Pollution Risk Assessment</h2>
+
+    <p id="riskLevel">Waiting for data...</p>
+
+    <p id="riskReason"></p>
+
+    <p id="riskRecommendation"></p>
+</div>
+
+        </section>
+       
+    </main>
+
+    <footer id="environmentalFooter" hidden>
+        <p>EcoTrix © 2026 | Building a Sustainable Future</p>
+    </footer>
+<!-- Leaflet JavaScript -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="script.js"></script>
+
+    <script src="https://cdn.botpress.cloud/webchat/v3.7/inject.js"></script>
+<script src="https://files.bpcontent.cloud/2026/12/14/13/20261214133218-Y7E3IO5F.js" defer></script>
+    
+<script>
+  function syncBotpressLocationAfterReady() {
+    console.log("EcoTrix Botpress connected!");
+    if (typeof syncLocationToBotpress === "function") {
+      syncLocationToBotpress(selectedEcoTrixLocation);
+    } else if (selectedEcoTrixLocation) {
+      window.botpress.updateUser({
+        data: {
+          selectedLocation: selectedEcoTrixLocation.name,
+          locationName: selectedEcoTrixLocation.name,
+          latitude: selectedEcoTrixLocation.latitude,
+          longitude: selectedEcoTrixLocation.longitude,
+          locationUpdatedAt: new Date().toISOString()
+        }
+      });
+    }
+  }
+
+  if (window.botpress?.on) {
+    window.botpress.on('webchat:initialized', syncBotpressLocationAfterReady);
+    window.botpress.on('webchat:opened', syncBotpressLocationAfterReady);
+  }
+</script>
+
+</body>
+</html>
